@@ -440,7 +440,7 @@ function App() {
             
             {/* GITHUB LINK - REPLACE 'YOUR_USERNAME' and 'REPO' */}
             <a 
-                href="https://github.com/Chaheth/SplitMaster" 
+                href="https://github.com/Chahethsen12/SplitMaster"
                 target="_blank" 
                 rel="noreferrer"
                 className="hover:text-white transition-colors hover:scale-110 transform"
