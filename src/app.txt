@@ -1,0 +1,222 @@
+// import React, { useState, useEffect } from 'react';
+// import { Copy, Check, Scissors, Sun, Moon } from 'lucide-react';
+
+// // --- Logic Ported from Python ---
+// const smartSplit = (text, limit) => {
+//   const words = text.trim().split(/\s+/); // Split by any whitespace
+//   const chunks = [];
+//   let currentChunk = [];
+//   let currentCount = 0;
+
+//   for (let i = 0; i < words.length; i++) {
+//     const word = words[i];
+//     currentChunk.push(word);
+//     currentCount++;
+
+//     if (currentCount >= limit) {
+//       // Check for sentence endings (. ! ?)
+//       if (/[.!?]$/.test(word)) {
+//         chunks.push(currentChunk.join(" "));
+//         currentChunk = [];
+//         currentCount = 0;
+//       } 
+//       // Force split if we exceed limit by 10% (Safety net)
+//       else if (currentCount >= limit + (limit * 0.1)) {
+//         chunks.push(currentChunk.join(" "));
+//         currentChunk = [];
+//         currentCount = 0;
+//       }
+//     }
+//   }
+
+//   if (currentChunk.length > 0) {
+//     chunks.push(currentChunk.join(" "));
+//   }
+
+//   return chunks;
+// };
+
+// function App() {
+//   // --- State Management ---
+//   const [textInput, setTextInput] = useState("");
+//   const [limit, setLimit] = useState(2000);
+//   const [chunks, setChunks] = useState([]);
+//   const [activeTab, setActiveTab] = useState("input"); // 'input' or 'output'
+//   const [status, setStatus] = useState("SYSTEM READY.");
+//   const [copiedStates, setCopiedStates] = useState({}); // Tracks which buttons are green
+//   const [darkMode, setDarkMode] = useState(true);
+
+//   // --- Theme Toggle ---
+//   useEffect(() => {
+//     if (darkMode) {
+//       document.documentElement.classList.add('dark');
+//     } else {
+//       document.documentElement.classList.remove('dark');
+//     }
+//   }, [darkMode]);
+
+//   // --- Handlers ---
+//   const handleProcess = () => {
+//     if (!textInput.trim()) {
+//       setStatus("ERROR: NO INPUT DATA DETECTED.");
+//       return;
+//     }
+
+//     const result = smartSplit(textInput, parseInt(limit) || 2000);
+//     setChunks(result);
+//     setCopiedStates({}); // Reset copied status
+//     setActiveTab("output");
+//     setStatus(`SUCCESS: SPLIT INTO ${result.length} PARTS.`);
+//   };
+
+//   const handleCopy = (content, index) => {
+//     const total = chunks.length;
+//     // Format the payload exactly like the Python version
+//     const payload = `[START PART ${index}/${total}]\n${content}\n[END PART ${index}/${total}]`;
+
+//     navigator.clipboard.writeText(payload).then(() => {
+//       // Update state to show this specific button as copied
+//       setCopiedStates(prev => ({ ...prev, [index]: true }));
+//       setStatus(`COPIED PART ${index} TO CLIPBOARD`);
+//     });
+//   };
+
+//   return (
+//     <div className={`min-h-screen flex flex-col md:flex-row font-sans transition-colors duration-300 
+//       ${darkMode ? 'bg-gray-800 text-gray-100' : 'bg-gray-100 text-gray-900'}`}>
+      
+//       {/* ============================== */}
+//       {/* SIDEBAR */}
+//       {/* ============================== */}
+//       <aside className={`w-full md:w-72 p-6 flex flex-col shadow-xl z-10 
+//         ${darkMode ? 'bg-gray-900' : 'bg-white'}`}>
+        
+//         {/* Logo */}
+//         <div className="flex items-center gap-3 mb-8">
+//           <div className="p-2 bg-red-700 rounded-lg">
+//             <Scissors className="w-6 h-6 text-white" />
+//           </div>
+//           <div>
+//             <h1 className="text-xl font-bold tracking-tight">SPLIT MASTER</h1>
+//             <p className="text-xs opacity-60">PROMPT COMMANDER</p>
+//           </div>
+//         </div>
+
+//         {/* Controls */}
+//         <div className="space-y-6 flex-1">
+//           <div>
+//             <label className="text-xs font-bold opacity-70 mb-2 block tracking-wider">CHUNK LIMIT (WORDS)</label>
+//             <input 
+//               type="number" 
+//               value={limit}
+//               onChange={(e) => setLimit(e.target.value)}
+//               className={`w-full p-3 rounded-md border font-mono text-sm focus:outline-none focus:ring-2 focus:ring-red-500
+//                 ${darkMode ? 'bg-gray-800 border-gray-700' : 'bg-gray-50 border-gray-300'}`}
+//             />
+//           </div>
+
+//           <button 
+//             onClick={handleProcess}
+//             className="w-full bg-red-700 hover:bg-red-600 text-white font-bold py-3 rounded-md shadow-lg transform active:scale-95 transition-all flex justify-center items-center gap-2">
+//             EXECUTE SPLIT
+//           </button>
+//         </div>
+
+//         {/* Bottom Controls (Theme) */}
+//         <div className="mt-8 pt-6 border-t border-gray-700/50">
+//            <label className="text-xs font-bold opacity-70 mb-3 block">UI THEME</label>
+//            <button 
+//              onClick={() => setDarkMode(!darkMode)}
+//              className={`w-full flex items-center justify-between p-3 rounded-md transition-colors
+//                ${darkMode ? 'bg-gray-800 hover:bg-gray-700' : 'bg-gray-200 hover:bg-gray-300'}`}>
+//              <span className="text-sm font-medium">{darkMode ? "Dark Mode" : "Light Mode"}</span>
+//              {darkMode ? <Moon size={18} /> : <Sun size={18} />}
+//            </button>
+//         </div>
+//       </aside>
+
+//       {/* ============================== */}
+//       {/* MAIN CONTENT AREA */}
+//       {/* ============================== */}
+//       <main className="flex-1 p-4 md:p-8 flex flex-col h-screen overflow-hidden">
+        
+//         {/* Tabs */}
+//         <div className="flex gap-4 mb-4">
+//           <button 
+//             onClick={() => setActiveTab('input')}
+//             className={`px-6 py-2 rounded-t-lg font-bold text-sm tracking-wide transition-colors border-b-2 
+//               ${activeTab === 'input' 
+//                 ? 'border-red-600 opacity-100' 
+//                 : 'border-transparent opacity-50 hover:opacity-80'}`}>
+//             SOURCE INPUT
+//           </button>
+//           <button 
+//             onClick={() => setActiveTab('output')}
+//             className={`px-6 py-2 rounded-t-lg font-bold text-sm tracking-wide transition-colors border-b-2 
+//               ${activeTab === 'output' 
+//                 ? 'border-red-600 opacity-100' 
+//                 : 'border-transparent opacity-50 hover:opacity-80'}`}>
+//             OUTPUT BUTTONS
+//           </button>
+//         </div>
+
+//         {/* Content Container */}
+//         <div className={`flex-1 rounded-xl shadow-inner overflow-hidden border relative
+//           ${darkMode ? 'bg-gray-900/50 border-gray-700' : 'bg-white border-gray-300'}`}>
+          
+//           {/* INPUT VIEW */}
+//           {activeTab === 'input' && (
+//             <textarea
+//               className="w-full h-full p-6 bg-transparent resize-none focus:outline-none font-mono text-sm leading-relaxed"
+//               placeholder="Paste your massive text here..."
+//               value={textInput}
+//               onChange={(e) => setTextInput(e.target.value)}
+//             />
+//           )}
+
+//           {/* OUTPUT VIEW */}
+//           {activeTab === 'output' && (
+//             <div className="h-full overflow-y-auto p-6">
+//               {chunks.length === 0 ? (
+//                 <div className="h-full flex flex-col items-center justify-center opacity-40">
+//                   <Scissors size={48} className="mb-4" />
+//                   <p>NO PROCESSED DATA</p>
+//                 </div>
+//               ) : (
+//                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+//                   {chunks.map((chunk, i) => {
+//                     const index = i + 1;
+//                     const isCopied = copiedStates[index];
+                    
+//                     return (
+//                       <button
+//                         key={index}
+//                         onClick={() => handleCopy(chunk, index)}
+//                         className={`h-24 rounded-lg font-mono font-bold text-lg flex items-center justify-center gap-3 transition-all transform hover:scale-[1.02] shadow-md
+//                           ${isCopied 
+//                             ? 'bg-green-600 text-white' 
+//                             : darkMode ? 'bg-gray-700 hover:bg-gray-600 text-gray-200' : 'bg-gray-200 hover:bg-gray-300 text-gray-800'
+//                           }`}
+//                       >
+//                         {isCopied ? <Check size={24} /> : <Copy size={20} />}
+//                         {isCopied ? `PART ${index} (COPIED)` : `PART ${index}`}
+//                       </button>
+//                     );
+//                   })}
+//                 </div>
+//               )}
+//             </div>
+//           )}
+//         </div>
+
+//         {/* Status Bar */}
+//         <div className={`mt-4 px-2 py-1 text-xs font-mono font-bold tracking-widest uppercase
+//           ${status.includes("ERROR") ? "text-red-500" : "text-green-500"}`}>
+//           {`// ${status}`}
+//         </div>
+//       </main>
+//     </div>
+//   );
+// }
+
+// export default App;
